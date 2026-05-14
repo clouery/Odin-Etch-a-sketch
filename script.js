@@ -1,3 +1,16 @@
+
+let btn = document.querySelector(".btn");
+let container = document.querySelector(".container");
+let isDrag = false;
+let isEraserMode = false;
+let eraserBtn = document.querySelector(".eraser");
+let resetBtn = document.querySelector(".reset");
+
+// make a reset button
+resetBtn.addEventListener("click", ()=> {
+    location.reload();
+});
+
 // make a function to do that
 function addSquare() {
 
@@ -29,9 +42,7 @@ window.addEventListener("DOMContentLoaded", addSquare);
 
 
 // make hover:
-let container = document.querySelector(".container");
-
-container.addEventListener("mouseover", (e) => {
+function createTrail(e) {
     const particle = document.createElement("div");
     particle.classList.add("trail");
 
@@ -48,12 +59,36 @@ container.addEventListener("mouseover", (e) => {
     setTimeout(() => {
         particle.remove();
     }, 500);
-})
+
+    let square = e.target;
+    let red = Math.floor(Math.random() * 256);
+    let blue = Math.floor(Math.random() * 256);
+    let green = Math.floor(Math.random() * 256);
+
+    if(!isEraserMode){
+        square.style.backgroundColor = `rgb(${red}, ${green}, ${blue})`;
+    } else {
+        square.style.backgroundColor = "";
+    }
+};
+
+container.addEventListener("mousedown", (e)=>{
+    isDrag = true;
+    createTrail(e);
+});
+
+container.addEventListener("mousemove", (e)=> {
+    if(!isDrag) return;
+    createTrail(e);
+});
+
+window.addEventListener("mouseup", () => {
+    isDrag = false;
+});
 
 
 // add a function to change the grid layout
 
-let btn = document.querySelector(".btn");
 
 btn.addEventListener("click", (e) => {
     let value = "";
@@ -87,4 +122,9 @@ btn.addEventListener("click", (e) => {
 
         }
     }
+});
+
+eraserBtn.addEventListener("click", () => {
+    isEraserMode = !isEraserMode;
+    eraserBtn.style.filter = isEraserMode ? "brightness(0.7)" : "none";
 });
